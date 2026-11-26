@@ -1,0 +1,81 @@
+
+# Knowledge Base using First Order Logic and Resolution
+
+def unify(x, y, subs):
+    if x == y:
+        return subs
+    if x.islower() and x[0].islower():
+        subs[x] = y
+        return subs
+    if y.islower() and y[0].islower():
+        subs[y] = x
+        return subs
+    return None
+
+
+def resolve(c1, c2):
+    for l1 in c1:
+        for l2 in c2:
+            if l1[0] == "~" + l2[0] or l2[0] == "~" + l1[0]:
+                p1 = l1.replace("~", "").split("(")
+                p2 = l2.replace("~", "").split("(")
+
+                if p1[0] == p2[0]:
+                    a = p1[1].replace(")", "")
+                    b = p2[1].replace(")", "")
+
+                    if a == b or a.islower() or b.islower():
+                        new_clause = (set(c1) | set(c2)) - {l1, l2}
+                        return list(new_clause)
+    return None
+
+
+# Knowledge Base in CNF
+knowledge_base = [
+    ["~Human(x)", "Mortal(x)"],
+    ["Human(Socrates)"]
+]
+
+# Query to prove
+query = "Mortal(Socrates)"
+
+print("KNOWLEDGE BASE:")
+for clause in knowledge_base:
+    print(clause)
+
+print("\nQuery:", query)
+
+# Negate the query
+negated_query = ["~" + query]
+
+print("\nNegated Query:", negated_query)
+
+# Add negated query to knowledge base
+clauses = knowledge_base + [negated_query]
+
+# Resolution process
+print("\nRESOLUTION STEPS:")
+
+while True:
+    new_clauses = []
+
+    for i in range(len(clauses)):
+        for j in range(i + 1, len(clauses)):
+            result = resolve(clauses[i], clauses[j])
+
+            if result is not None:
+                print(clauses[i], "+", clauses[j], "=>", result)
+
+                if len(result) == 0:
+                    print("\nEmpty clause derived!")
+                    print("Query is PROVED using Resolution.")
+                    exit()
+
+                if result not in clauses and result not in new_clauses:
+                    new_clauses.append(result)
+
+    if not new_clauses:
+        print("\nResolution failed. Query cannot be proved.")
+        break
+
+    clauses.extend(new_clauses)
